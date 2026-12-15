@@ -751,10 +751,13 @@ public class DiscoverPetriNetAlgorithm {
 					if (!isFirst(transitionMap.get(target2), preset, postset)) {
 						continue;
 					}
-					int xTokens = getExclusiveTokens(source, target, target2, log, parameters);
-					if (xTokens == 0) {
-						exclusivePlaces.add(new Pair<String, Pair<String, String>>(
+					boolean areExclusive = areExclusive(playOut, source, target, target2);
+					if (!areExclusive) {
+						int xTokens = getExclusiveTokens(source, target, target2, log, parameters);
+						if (xTokens == 0) {
+							exclusivePlaces.add(new Pair<String, Pair<String, String>>(
 										source, new Pair<String, String>(target, target2)));
+						}
 					}
 				}
 			}
@@ -1201,6 +1204,31 @@ public class DiscoverPetriNetAlgorithm {
 		return true;
 	}
 
+	private boolean areExclusive(List<List<String>> playOut, String source, String target, String target2) {
+		for (List<String> trace : playOut) {
+			if (trace == null) {
+				continue;
+			}
+			int count = 0;
+			for (String activity : trace) {
+				if (activity.equals(source)) {
+					count++;
+				} else if (activity.equals(target)) {
+					count--;
+				} else if (activity.equals(target2)) {
+					count--;
+				}
+				if (count < 0) {
+					return false;
+				}
+			}
+			if (count != 0) {
+				return false;
+			}
+		}
+		return true;			
+	}
+	
 	private void reduceSilentClusters(AcceptingPetriNet apn, DiscoverPetriNetParameters parameters) {
 		int nofRoutingTransitions = 0;
 		for (Transition t : apn.getNet().getTransitions()) {
