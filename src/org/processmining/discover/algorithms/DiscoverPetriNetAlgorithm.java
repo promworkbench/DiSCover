@@ -996,6 +996,9 @@ public class DiscoverPetriNetAlgorithm {
 				} else if (activity.equals(target2)) {
 					count--;
 				}
+				if (count < 0) {
+					return -1;
+				}
 			}
 			if (count != 0) {
 				return -1;
