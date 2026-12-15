@@ -3,6 +3,7 @@ package org.processmining.discover.algorithms;
 import static org.junit.Assume.assumeNoException;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -1146,13 +1147,26 @@ public class DiscoverPetriNetAlgorithm {
 			preset.get(edge.getTarget()).add(edge.getSource());
 		}
 		Set<Place> places = new HashSet<Place>();
-		Set<List<Transition>> clusters = new HashSet<List<Transition>>();
+		List<List<Transition>> clusters = new ArrayList<List<Transition>>();
 		if (nofRoutingTransitions > parameters.getMaxNofRoutingTransitions()) {
+			List<Transition> silentTransitions = new ArrayList<Transition>();
 			for (Transition t1 : apn.getNet().getTransitions()) {
 				if (!t1.isInvisible() || t1.getLabel().equals(ActivityAlphabet.START)
 						|| t1.getLabel().equals(ActivityAlphabet.END)) {
 					continue;
 				}
+				silentTransitions.add(t1);
+			}
+			silentTransitions.sort(new Comparator<Transition>() {
+
+				@Override
+				public int compare(Transition o1, Transition o2) {
+					// TODO Auto-generated method stub
+					return o1.getLabel().compareTo(o2.getLabel());
+				}
+				
+			});
+			for (Transition t1 : silentTransitions) {
 				Place pre_t1 = (Place) preset.get(t1).iterator().next();
 				Place post_t1 = (Place) postset.get(t1).iterator().next();
 				if (pre_t1 == post_t1) {
@@ -1161,13 +1175,11 @@ public class DiscoverPetriNetAlgorithm {
 				if (places.contains(pre_t1) || places.contains(post_t1)) {
 					continue;
 				}
-				for (PetrinetNode n2 : postset.get(pre_t1)) {
-					Transition t2 = (Transition) n2;
+				for (Transition t2 : silentTransitions) {
 					if (t2 == t1) {
 						continue;
 					}
-					if (!t2.isInvisible() || t2.getLabel().equals(ActivityAlphabet.START)
-							|| t2.getLabel().equals(ActivityAlphabet.END)) {
+					if (preset.get(t2).iterator().next() != pre_t1) {
 						continue;
 					}
 					Place post_t2 = (Place) postset.get(t2).iterator().next();
@@ -1177,13 +1189,11 @@ public class DiscoverPetriNetAlgorithm {
 					if (places.contains(post_t2)) {
 						continue;
 					}
-					for (PetrinetNode n3 : preset.get(post_t1)) {
-						Transition t3 = (Transition) n3;
+					for (Transition t3 : silentTransitions) {
 						if (t3 == t2 || t3 == t1) {
 							continue;
 						}
-						if (!t3.isInvisible() || t3.getLabel().equals(ActivityAlphabet.START)
-								|| t3.getLabel().equals(ActivityAlphabet.END)) {
+						if (postset.get(t3).iterator().next() != post_t1) {
 							continue;
 						}
 						Place pre_t3 = (Place) preset.get(t3).iterator().next();
@@ -1193,13 +1203,11 @@ public class DiscoverPetriNetAlgorithm {
 						if (places.contains(pre_t3)) {
 							continue;
 						}
-						for (PetrinetNode n4 : postset.get(pre_t3)) {
-							Transition t4 = (Transition) n4;
+						for (Transition t4 : silentTransitions) {
 							if (t4 == t3 || t4 == t2 || t4 == t1) {
 								continue;
 							}
-							if (!t4.isInvisible() || t4.getLabel().equals(ActivityAlphabet.START)
-									|| t4.getLabel().equals(ActivityAlphabet.END)) {
+							if (preset.get(t4).iterator().next() != pre_t3) {
 								continue;
 							}
 							if (postset.get(t4).iterator().next() != post_t2) {
