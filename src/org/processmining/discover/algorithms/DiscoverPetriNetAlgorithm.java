@@ -682,6 +682,7 @@ public class DiscoverPetriNetAlgorithm {
 				+ " milliseconds.");
 		time = System.currentTimeMillis();
 		List<Pair<Pair<String, String>, Integer>> equivalencePlaces = new ArrayList<Pair<Pair<String, String>, Integer>>();
+		List<Pair<String, Pair<String, String>>> exclusivePlaces = new ArrayList<Pair<String, Pair<String, String>>>();
 		List<Pair<String, Integer>> occurrencePlaces = new ArrayList<Pair<String, Integer>>();
 		Map<PetrinetNode, Set<PetrinetNode>> preset = new HashMap<PetrinetNode, Set<PetrinetNode>>();
 		Map<PetrinetNode, Set<PetrinetNode>> postset = new HashMap<PetrinetNode, Set<PetrinetNode>>();
@@ -732,6 +733,32 @@ public class DiscoverPetriNetAlgorithm {
 			if (!isFirst(transitionMap.get(source), preset, postset)) {
 				continue;
 			}
+			
+			for (String target : transitionMap.keySet()) {
+				if (source.compareTo(target) == 0) {
+					continue;
+				}
+				if (!isFirst(transitionMap.get(target), preset, postset)) {
+					continue;
+				}
+				for (String target2 : transitionMap.keySet()) {
+					if (source.compareTo(target2) == 0) {
+						continue;
+					}
+					if (target.compareTo(target2) == 0) {
+						continue;
+					}
+					if (!isFirst(transitionMap.get(target2), preset, postset)) {
+						continue;
+					}
+					int xTokens = getExclusiveTokens(source, target, target2, log, parameters);
+					if (xTokens == 0) {
+						exclusivePlaces.add(new Pair<String, Pair<String, String>>(
+										source, new Pair<String, String>(target, target2)));
+					}
+				}
+			}
+			
 			for (String target : transitionMap.keySet()) {
 				if (!isFirst(transitionMap.get(target), preset, postset)) {
 					continue;
@@ -754,6 +781,7 @@ public class DiscoverPetriNetAlgorithm {
 					}
 				}
 			}
+			
 			int tokens = getOccurrenceTokens(source, log, parameters);
 			if (tokens > 1) {
 				occurrencePlaces.add(new Pair<String, Integer>(source, tokens));
@@ -790,6 +818,15 @@ public class DiscoverPetriNetAlgorithm {
 			for (Marking finalMarking : apn.getFinalMarkings()) {
 				finalMarking.add(p, place.getSecond());
 			}
+		}
+		for (Pair<String, Pair<String, String>> place : exclusivePlaces) {
+			System.out.println("[DiscoverPetriNetAlgorithm] Enhancing net with exclusive place pc_"
+					+ place.getFirst() + "_" + place.getSecond().getFirst() + "_" + place.getSecond().getSecond());
+			Place p = apn.getNet().addPlace(
+					"pc_" + place.getFirst() + "_" + place.getSecond().getFirst() + "_" + place.getSecond().getSecond());
+			apn.getNet().addArc(transitionMap.get(place.getFirst()), p);
+			apn.getNet().addArc(p, transitionMap.get(place.getSecond().getFirst()));
+			apn.getNet().addArc(p, transitionMap.get(place.getSecond().getSecond()));
 		}
 		for (Pair<String, Integer> pair : occurrencePlaces) {
 			System.out.println("[DiscoverPetriNetAlgorithm] Enhancing net with occurrence place pi_" + pair.getFirst()
@@ -934,6 +971,40 @@ public class DiscoverPetriNetAlgorithm {
 		return tokens;
 	}
 
+	private int getExclusiveTokens(String source, String target, String target2, XLog log, DiscoverPetriNetParameters parameters) {
+		System.out.println("[DiscoverPetriNetAlgorithm] Exclusive tokens for " + source + " and " + target);
+		if (!parameters.isAddExclusivePlaces()) {
+			return -1;
+		}
+		if (source.equals(ActivityAlphabet.END) || source.equals(ActivityAlphabet.START)) {
+			return -1;
+		}
+		if (target.equals(ActivityAlphabet.END) || target.equals(ActivityAlphabet.START)) {
+			return -1;
+		}
+		if (target2.equals(ActivityAlphabet.END) || target2.equals(ActivityAlphabet.START)) {
+			return -1;
+		}
+		for (XTrace trace : log) {
+			int count = 0;
+			for (XEvent event : trace) {
+				String activity = parameters.getClassifier().getClassIdentity(event);
+				if (activity.equals(source)) {
+					count++;
+				} else if (activity.equals(target)) {
+					count--;
+				} else if (activity.equals(target2)) {
+					count--;
+				}
+			}
+			if (count != 0) {
+				return -1;
+			}
+		}
+		System.out.println("[DiscoverPetriNetAlgorithm] Exclusive tokens for " + source + " and " + target + ", " + target2);
+		return 0;
+	}
+	
 	private int getOccurrenceTokens(String target, XLog log, DiscoverPetriNetParameters parameters) {
 		if (!parameters.isAddOccurrencePlaces()) {
 			return -1;

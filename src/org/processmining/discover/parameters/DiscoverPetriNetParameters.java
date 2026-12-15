@@ -74,6 +74,8 @@ public class DiscoverPetriNetParameters implements ClassifierParameter {
 	
 	private boolean showGraph;
 
+	private boolean addExclusivePlaces;
+	
 	private boolean addOccurrencePlaces;
 	
 	private boolean addEquivalencePlaces;
@@ -147,6 +149,7 @@ public class DiscoverPetriNetParameters implements ClassifierParameter {
 	private static boolean lastUseILP = false;
 	private static boolean lastUseILP2 = true;
 	private static boolean lastShowGraph = false;
+	private static boolean lastAddExclusivePlaces = true;	
 	private static boolean lastAddOccurrencePlaces = true;	
 	private static boolean lastAddEquivalencePlaces = true;
 	private static int lastMaxEquivalenceTokens = 1; // Seems to be a better choice than 100;
@@ -177,6 +180,7 @@ public class DiscoverPetriNetParameters implements ClassifierParameter {
 		setUseILP(lastUseILP);
 		setUseILP2(lastUseILP2);
 		setShowGraph(lastShowGraph);
+		setAddExclusivePlaces(lastAddExclusivePlaces);
 		setAddOccurrencePlaces(lastAddOccurrencePlaces);
 		setAddEquivalencePlaces(lastAddEquivalencePlaces);
 		setMaxEquivalenceTokens(lastMaxEquivalenceTokens);
@@ -545,6 +549,15 @@ public class DiscoverPetriNetParameters implements ClassifierParameter {
 	public void setMaxEquivalenceTokens(int maxEquivalenceTokens) {
 		lastMaxEquivalenceTokens = maxEquivalenceTokens;
 		this.maxEquivalenceTokens = maxEquivalenceTokens;
+	}
+
+	public boolean isAddExclusivePlaces() {
+		return addExclusivePlaces;
+	}
+
+	public void setAddExclusivePlaces(boolean addExclusivePlaces) {
+		lastAddEquivalencePlaces = addExclusivePlaces;
+		this.addExclusivePlaces = addExclusivePlaces;
 	}
 
 //	public int getPercentage() {
