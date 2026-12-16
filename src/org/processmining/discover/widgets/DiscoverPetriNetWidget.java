@@ -34,7 +34,7 @@ public class DiscoverPetriNetWidget extends JPanel {
 	 * @param parameters The given parameter settings
 	 */
 	public DiscoverPetriNetWidget(final DiscoverPetriNetParameters parameters) {
-		double size[][] = { { 30, TableLayoutConstants.FILL }, { 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, TableLayoutConstants.FILL } };
+		double size[][] = { { 30, TableLayoutConstants.FILL }, { 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, TableLayoutConstants.FILL } };
 		setLayout(new TableLayout(size));
 
 
@@ -139,18 +139,6 @@ public class DiscoverPetriNetWidget extends JPanel {
 		addOccurrencePlacesBox.setOpaque(false);
 		add(addOccurrencePlacesBox, "0, 5, 1, 5");
 
-		final JCheckBox addExclusivePlacesBox = SlickerFactory.instance().createCheckBox("Add valid exclusive places",
-				parameters.isAddExclusivePlaces());
-		addExclusivePlacesBox.addActionListener(new ActionListener() {
-
-			public void actionPerformed(ActionEvent e) {
-				parameters.setAddExclusivePlaces(addExclusivePlacesBox.isSelected());
-			}
-
-		});
-		addExclusivePlacesBox.setOpaque(false);
-		add(addExclusivePlacesBox, "0, 6, 1, 6");
-
 		// Slider for the number of traces to play out.
 		final NiceSlider nofTracesSlider = SlickerFactory.instance().createNiceIntegerSlider(
 				"Number of traces per thread to play out", 0, 1000, parameters.getNofTraces(), Orientation.HORIZONTAL);
@@ -163,7 +151,7 @@ public class DiscoverPetriNetWidget extends JPanel {
 		});
 		nofTracesSlider.setPreferredSize(new Dimension(100, 30));
 		nofTracesSlider.setVisible(parameters.isAddEquivalencePlaces());
-		add(nofTracesSlider, "1, 10");
+		add(nofTracesSlider, "1, 9");
 
 		// Slider for the maximal length of a trace during play out.
 		final NiceSlider maxTraceLengthSlider = SlickerFactory.instance().createNiceIntegerSlider(
@@ -177,7 +165,7 @@ public class DiscoverPetriNetWidget extends JPanel {
 		});
 		maxTraceLengthSlider.setPreferredSize(new Dimension(100, 30));
 		maxTraceLengthSlider.setVisible(parameters.isAddEquivalencePlaces());
-		add(maxTraceLengthSlider, "1, 11");
+		add(maxTraceLengthSlider, "1, 10");
 
 		// Slider for the maximal length of a trace during play out.
 		final NiceSlider nofThreadsSlider = SlickerFactory.instance().createNiceIntegerSlider(
@@ -191,7 +179,7 @@ public class DiscoverPetriNetWidget extends JPanel {
 		});
 		nofThreadsSlider.setPreferredSize(new Dimension(100, 30));
 		nofThreadsSlider.setVisible(parameters.isAddEquivalencePlaces());
-		add(nofThreadsSlider, "1, 9");
+		add(nofThreadsSlider, "1, 8");
 
 		// Slider for the maximal number of equivalence tokens.
 		final NiceSlider nofTokensSlider = SlickerFactory.instance().createNiceIntegerSlider(
@@ -205,7 +193,7 @@ public class DiscoverPetriNetWidget extends JPanel {
 		});
 		nofTokensSlider.setPreferredSize(new Dimension(100, 30));
 		nofTokensSlider.setVisible(parameters.isAddEquivalencePlaces());
-		add(nofTokensSlider, "1, 8");
+		add(nofTokensSlider, "1, 7");
 
 		final JCheckBox addBinaryPlacesBox = SlickerFactory.instance().createCheckBox("Add valid equivalence places",
 				parameters.isAddEquivalencePlaces());
@@ -221,7 +209,7 @@ public class DiscoverPetriNetWidget extends JPanel {
 
 		});
 		addBinaryPlacesBox.setOpaque(false);
-		add(addBinaryPlacesBox, "0, 7, 1, 7");
+		add(addBinaryPlacesBox, "0, 6, 1, 6");
 
 
 		final NiceSlider nofRoutingTransitionsSlider = SlickerFactory.instance().createNiceIntegerSlider(
@@ -235,7 +223,7 @@ public class DiscoverPetriNetWidget extends JPanel {
 		});
 		nofRoutingTransitionsSlider.setPreferredSize(new Dimension(100, 30));
 		nofRoutingTransitionsSlider.setVisible(parameters.getMaxNofRoutingTransitions() > 0);
-		add(nofRoutingTransitionsSlider, "1, 13");
+		add(nofRoutingTransitionsSlider, "1, 12");
 
 		final JCheckBox nofRoutingTransitionsBox = SlickerFactory.instance().createCheckBox("Reduce routing transitions",
 				parameters.getMaxNofRoutingTransitions() > 0);
@@ -248,7 +236,7 @@ public class DiscoverPetriNetWidget extends JPanel {
 
 		});
 		nofRoutingTransitionsBox.setOpaque(false);
-		add(nofRoutingTransitionsBox, "0, 12, 1, 12");
+		add(nofRoutingTransitionsBox, "0, 11, 1, 11");
 
 		// Check box for majority
 //		final JCheckBox majorityBox = SlickerFactory.instance().createCheckBox("Use veto for noise",

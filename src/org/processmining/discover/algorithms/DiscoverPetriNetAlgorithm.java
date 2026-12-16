@@ -681,8 +681,7 @@ public class DiscoverPetriNetAlgorithm {
 		System.out.println("[DiscoverPetriNetAlgorithm] Getting activities took " + (System.currentTimeMillis() - time)
 				+ " milliseconds.");
 		time = System.currentTimeMillis();
-		List<Pair<Pair<String, String>, Integer>> equivalencePlaces = new ArrayList<Pair<Pair<String, String>, Integer>>();
-		List<Pair<String, Pair<String, String>>> exclusivePlaces = new ArrayList<Pair<String, Pair<String, String>>>();
+		List<Pair<Pair<Set<String>, Set<String>>, Integer>> equivalencePlaces = new ArrayList<Pair<Pair<Set<String>, Set<String>>, Integer>>();
 		List<Pair<String, Integer>> occurrencePlaces = new ArrayList<Pair<String, Integer>>();
 		Map<PetrinetNode, Set<PetrinetNode>> preset = new HashMap<PetrinetNode, Set<PetrinetNode>>();
 		Map<PetrinetNode, Set<PetrinetNode>> postset = new HashMap<PetrinetNode, Set<PetrinetNode>>();
@@ -735,52 +734,41 @@ public class DiscoverPetriNetAlgorithm {
 			}
 			
 			for (String target : transitionMap.keySet()) {
-				if (source.compareTo(target) == 0) {
+				if (!isFirst(transitionMap.get(target), preset, postset)) {
 					continue;
 				}
-				if (!isFirst(transitionMap.get(target), preset, postset)) {
+				if (source.compareTo(target) >= 0) {
 					continue;
 				}
 				for (String target2 : transitionMap.keySet()) {
-					if (source.compareTo(target2) == 0) {
-						continue;
-					}
-					if (target.compareTo(target2) == 0) {
-						continue;
-					}
 					if (!isFirst(transitionMap.get(target2), preset, postset)) {
 						continue;
 					}
-					boolean areExclusive = areExclusive(playOut, source, target, target2);
-					if (!areExclusive) {
-						int xTokens = getExclusiveTokens(source, target, target2, log, parameters);
-						if (xTokens == 0) {
-							exclusivePlaces.add(new Pair<String, Pair<String, String>>(
-										source, new Pair<String, String>(target, target2)));
-						}
+					if (source.compareTo(target2) == 0) {
+						continue;
 					}
-				}
-			}
-			
-			for (String target : transitionMap.keySet()) {
-				if (!isFirst(transitionMap.get(target), preset, postset)) {
-					continue;
-				}
-				if (source.compareTo(target) < 0) {
-					boolean sameMG = areEquivalent(playOut, source, target);
+					if (target.compareTo(target2) > 0) {
+						continue;
+					}
+					Set<String> sources = new HashSet<String>();
+					sources.add(source);
+					Set<String> targets = new HashSet<String>();
+					targets.add(target);
+					targets.add(target2);
+					boolean sameMG = areEquivalent(playOut, sources, targets);
 					if (!sameMG) {
-						int stTokens = getEquivalenceTokens(source, target, log, parameters);
+						int stTokens = getEquivalenceTokens(sources, targets, log, parameters);
 						if (stTokens == -1 || stTokens > parameters.getMaxEquivalenceTokens()) {
 							continue;
 						}
-						int tsTokens = getEquivalenceTokens(target, source, log, parameters);
+						int tsTokens = getEquivalenceTokens(targets, sources, log, parameters);
 						if (tsTokens == -1 || tsTokens > parameters.getMaxEquivalenceTokens()) {
 							continue;
 						}
-						equivalencePlaces.add(new Pair<Pair<String, String>, Integer>(
-								new Pair<String, String>(source, target), stTokens));
-						equivalencePlaces.add(new Pair<Pair<String, String>, Integer>(
-								new Pair<String, String>(target, source), tsTokens));
+						equivalencePlaces.add(new Pair<Pair<Set<String>, Set<String>>, Integer>(
+								new Pair<Set<String>, Set<String>>(sources, targets), stTokens));
+						equivalencePlaces.add(new Pair<Pair<Set<String>, Set<String>>, Integer>(
+								new Pair<Set<String>, Set<String>>(targets, sources), tsTokens));
 					}
 				}
 			}
@@ -810,26 +798,21 @@ public class DiscoverPetriNetAlgorithm {
 //
 //		binaryPlaces.removeAll(redundantPlaces);
 
-		for (Pair<Pair<String, String>, Integer> place : equivalencePlaces) {
+		for (Pair<Pair<Set<String>, Set<String>>, Integer> place : equivalencePlaces) {
 			System.out.println("[DiscoverPetriNetAlgorithm] Enhancing net with equivalence place px_"
 					+ place.getFirst().getFirst() + "_" + place.getFirst().getSecond() + "_" + place.getSecond());
 			Place p = apn.getNet().addPlace(
 					"px_" + place.getFirst().getFirst() + "_" + place.getFirst().getSecond() + "_" + place.getSecond());
-			apn.getNet().addArc(transitionMap.get(place.getFirst().getFirst()), p);
-			apn.getNet().addArc(p, transitionMap.get(place.getFirst().getSecond()));
+			for (String s : place.getFirst().getFirst()) {
+				apn.getNet().addArc(transitionMap.get(s), p);
+			}
+			for (String t : place.getFirst().getSecond()) {
+				apn.getNet().addArc(p, transitionMap.get(t));
+			}
 			apn.getInitialMarking().add(p, place.getSecond());
 			for (Marking finalMarking : apn.getFinalMarkings()) {
 				finalMarking.add(p, place.getSecond());
 			}
-		}
-		for (Pair<String, Pair<String, String>> place : exclusivePlaces) {
-			System.out.println("[DiscoverPetriNetAlgorithm] Enhancing net with exclusive place pc_"
-					+ place.getFirst() + "_" + place.getSecond().getFirst() + "_" + place.getSecond().getSecond());
-			Place p = apn.getNet().addPlace(
-					"pc_" + place.getFirst() + "_" + place.getSecond().getFirst() + "_" + place.getSecond().getSecond());
-			apn.getNet().addArc(transitionMap.get(place.getFirst()), p);
-			apn.getNet().addArc(p, transitionMap.get(place.getSecond().getFirst()));
-			apn.getNet().addArc(p, transitionMap.get(place.getSecond().getSecond()));
 		}
 		for (Pair<String, Integer> pair : occurrencePlaces) {
 			System.out.println("[DiscoverPetriNetAlgorithm] Enhancing net with occurrence place pi_" + pair.getFirst()
@@ -943,14 +926,14 @@ public class DiscoverPetriNetAlgorithm {
 //		return true;
 //	}
 
-	private int getEquivalenceTokens(String source, String target, XLog log, DiscoverPetriNetParameters parameters) {
+	private int getEquivalenceTokens(Set<String> sources, Set<String> targets, XLog log, DiscoverPetriNetParameters parameters) {
 		if (!parameters.isAddEquivalencePlaces()) {
 			return -1;
 		}
-		if (source.equals(ActivityAlphabet.END) || source.equals(ActivityAlphabet.START)) {
+		if (sources.contains(ActivityAlphabet.END) || sources.contains(ActivityAlphabet.START)) {
 			return -1;
 		}
-		if (target.equals(ActivityAlphabet.END) || target.equals(ActivityAlphabet.START)) {
+		if (targets.contains(ActivityAlphabet.END) || targets.contains(ActivityAlphabet.START)) {
 			return -1;
 		}
 		int tokens = 0;
@@ -958,9 +941,9 @@ public class DiscoverPetriNetAlgorithm {
 			int count = 0;
 			for (XEvent event : trace) {
 				String activity = parameters.getClassifier().getClassIdentity(event);
-				if (activity.equals(source)) {
+				if (sources.contains(activity)) {
 					count++;
-				} else if (activity.equals(target)) {
+				} else if (targets.contains(activity)) {
 					count--;
 				}
 				if (count < (-tokens)) {
@@ -974,43 +957,6 @@ public class DiscoverPetriNetAlgorithm {
 		return tokens;
 	}
 
-	private int getExclusiveTokens(String source, String target, String target2, XLog log, DiscoverPetriNetParameters parameters) {
-		System.out.println("[DiscoverPetriNetAlgorithm] Exclusive tokens for " + source + " and " + target);
-		if (!parameters.isAddExclusivePlaces()) {
-			return -1;
-		}
-		if (source.equals(ActivityAlphabet.END) || source.equals(ActivityAlphabet.START)) {
-			return -1;
-		}
-		if (target.equals(ActivityAlphabet.END) || target.equals(ActivityAlphabet.START)) {
-			return -1;
-		}
-		if (target2.equals(ActivityAlphabet.END) || target2.equals(ActivityAlphabet.START)) {
-			return -1;
-		}
-		for (XTrace trace : log) {
-			int count = 0;
-			for (XEvent event : trace) {
-				String activity = parameters.getClassifier().getClassIdentity(event);
-				if (activity.equals(source)) {
-					count++;
-				} else if (activity.equals(target)) {
-					count--;
-				} else if (activity.equals(target2)) {
-					count--;
-				}
-				if (count < 0) {
-					return -1;
-				}
-			}
-			if (count != 0) {
-				return -1;
-			}
-		}
-		System.out.println("[DiscoverPetriNetAlgorithm] Exclusive tokens for " + source + " and " + target + ", " + target2);
-		return 0;
-	}
-	
 	private int getOccurrenceTokens(String target, XLog log, DiscoverPetriNetParameters parameters) {
 		if (!parameters.isAddOccurrencePlaces()) {
 			return -1;
@@ -1180,55 +1126,29 @@ public class DiscoverPetriNetAlgorithm {
 		return enabled;
 	}
 
-	private boolean areEquivalent(List<List<String>> playOut, String source, String target) {
+	private boolean areEquivalent(List<List<String>> playOut, Set<String> sources, Set<String> targets) {
 //		System.out.println("[DiscoverPetriNetAlgorithm] Number of traces: " + playOut.size());
 		for (List<String> trace : playOut) {
 			if (trace == null) {
 				continue;
 			}
-			int countSource = 0;
-			int countTarget = 0;
+			int count = 0;
 //			System.out.println("[DiscoverPetriNetAlgorithm] Trace: " + trace);
 			for (String activity : trace) {
-				if (activity.equals(source)) {
-					countSource++;
-				}
-				if (activity.equals(target)) {
-					countTarget++;
-				}
-			}
-			if (countSource != countTarget) {
-				return false;
-			}
-		}
-		return true;
-	}
-
-	private boolean areExclusive(List<List<String>> playOut, String source, String target, String target2) {
-		for (List<String> trace : playOut) {
-			if (trace == null) {
-				continue;
-			}
-			int count = 0;
-			for (String activity : trace) {
-				if (activity.equals(source)) {
+				if (sources.contains(activity)) {
 					count++;
-				} else if (activity.equals(target)) {
-					count--;
-				} else if (activity.equals(target2)) {
-					count--;
 				}
-				if (count < 0) {
-					return false;
+				if (targets.contains(activity)) {
+					count--;
 				}
 			}
 			if (count != 0) {
 				return false;
 			}
 		}
-		return true;			
+		return true;
 	}
-	
+
 	private void reduceSilentClusters(AcceptingPetriNet apn, DiscoverPetriNetParameters parameters) {
 		int nofRoutingTransitions = 0;
 		for (Transition t : apn.getNet().getTransitions()) {
