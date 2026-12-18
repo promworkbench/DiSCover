@@ -830,15 +830,13 @@ public class ExcavatePetriNetAlgorithm extends DiscoverPetriNetAlgorithm {
 		discoverLog.clear();
 		classifyLog.clear();
 
-		// Positive traces should end up in the discover log, negative traces in the
-		// classify log.
+		// Positive traces should end up in the discover log and classify log, negative traces are discarded.
 		for (XTrace trace : log) {
 			if (trace.getAttributes().containsKey(ISPOSKEY)) {
 				XAttribute isPosAttribute = trace.getAttributes().get(ISPOSKEY);
 				if (isPosAttribute instanceof XAttributeBoolean) {
 					if (((XAttributeBoolean) isPosAttribute).getValue()) {
 						discoverLog.add(trace);
-					} else {
 						classifyLog.add(trace);
 					}
 				} else {
