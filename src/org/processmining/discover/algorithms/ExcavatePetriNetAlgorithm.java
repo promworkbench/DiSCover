@@ -370,6 +370,12 @@ public class ExcavatePetriNetAlgorithm extends DiscoverPetriNetAlgorithm {
 					System.out.println("[ExcavatePetriNetAlgorithm] Computing precision took "
 							+ (System.currentTimeMillis() - time) + " milliseconds: " + precision + ".");
 
+					if (precision < xParameters.getPrecisionThreshold()) {
+						System.out.println("[ExcavatePetriNetAlgorithm] Discarded thresholds " + abs + " and " + rel
+								+ " due to insufficient precision.");
+						continue;
+					}
+					
 					double score = getScore(fitness, precision, simplicity, size, coverage, xParameters);
 					System.out.println("[ExcavatePetriNetAlgorithm] Found net with thresholds " + abs + " and " + rel
 							+ ", score " + score + " (f=" + fitness + ", p=" + precision + ", s=" + simplicity + ", n="

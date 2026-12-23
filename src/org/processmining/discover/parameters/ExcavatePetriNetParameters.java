@@ -25,6 +25,8 @@ public class ExcavatePetriNetParameters implements ClassifierParameter{
 	private int discoveryPerc;
 	private boolean useRecursiveExclusion;
 	private int timeoutMillis;
+	private double precisionThreshold;
+	
 //	private boolean preferContainAll; // Whether to keep all activities while filtering the log.
 
 	/**
@@ -46,6 +48,7 @@ public class ExcavatePetriNetParameters implements ClassifierParameter{
 	private static int lastDiscoveryPerc = 90;
 	private static boolean lastUseRecursiveExclusion = false;
 	private static int lastTimeoutMillis = 100 * 1000;
+	private static double lastPrecisionThreshold = 0.2;
 //	private static boolean lastPreferContainAll = true;
 
 	public ExcavatePetriNetParameters(XLog log) {
@@ -82,6 +85,7 @@ public class ExcavatePetriNetParameters implements ClassifierParameter{
 		setDiscoveryPerc(lastDiscoveryPerc);
 		setUseRecursiveExclusion(lastUseRecursiveExclusion);
 		setTimeoutMillis(lastTimeoutMillis);
+		setPrecisionThreshold(lastPrecisionThreshold);
 //		setPreferContainAll(lastPreferContainAll);
 	}
 
@@ -226,6 +230,15 @@ public class ExcavatePetriNetParameters implements ClassifierParameter{
 	public void setTimeoutMillis(int timeoutMillis) {
 		lastTimeoutMillis = timeoutMillis;
 		this.timeoutMillis = timeoutMillis;
+	}
+
+	public double getPrecisionThreshold() {
+		return precisionThreshold;
+	}
+
+	public void setPrecisionThreshold(double precisionThreshold) {
+		lastPrecisionThreshold = precisionThreshold;
+		this.precisionThreshold = precisionThreshold;
 	}
 
 }
