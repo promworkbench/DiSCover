@@ -732,43 +732,85 @@ public class DiscoverPetriNetAlgorithm {
 			if (!isFirst(transitionMap.get(source), preset, postset)) {
 				continue;
 			}
-			
-			for (String target : transitionMap.keySet()) {
-				if (!isFirst(transitionMap.get(target), preset, postset)) {
+			for (String source2 : transitionMap.keySet()) {
+				if (source.compareTo(source2) > 0) {
 					continue;
 				}
-				if (source.compareTo(target) >= 0) {
+				if (!isFirst(transitionMap.get(source2), preset, postset)) {
 					continue;
 				}
-				for (String target2 : transitionMap.keySet()) {
-					if (!isFirst(transitionMap.get(target2), preset, postset)) {
+				for (String source3 : transitionMap.keySet()) {
+					if (source2.compareTo(source3) > 0) {
 						continue;
 					}
-					if (source.compareTo(target2) == 0) {
+					if (source.compareTo(source2) != 0 && source2.compareTo(source3) == 0) {
 						continue;
 					}
-					if (target.compareTo(target2) > 0) {
+					if (!isFirst(transitionMap.get(source3), preset, postset)) {
 						continue;
 					}
 					Set<String> sources = new HashSet<String>();
 					sources.add(source);
-					Set<String> targets = new HashSet<String>();
-					targets.add(target);
-					targets.add(target2);
-					boolean sameMG = areEquivalent(playOut, sources, targets);
-					if (!sameMG) {
-						int stTokens = getEquivalenceTokens(sources, targets, log, parameters);
-						if (stTokens == -1 || stTokens > parameters.getMaxEquivalenceTokens()) {
+					sources.add(source2);
+					sources.add(source3);
+			
+					for (String target : transitionMap.keySet()) {
+						if (sources.contains(target)) {
 							continue;
 						}
-						int tsTokens = getEquivalenceTokens(targets, sources, log, parameters);
-						if (tsTokens == -1 || tsTokens > parameters.getMaxEquivalenceTokens()) {
+						if (source.compareTo(target) > 0) {
 							continue;
 						}
-						equivalencePlaces.add(new Pair<Pair<Set<String>, Set<String>>, Integer>(
-								new Pair<Set<String>, Set<String>>(sources, targets), stTokens));
-						equivalencePlaces.add(new Pair<Pair<Set<String>, Set<String>>, Integer>(
-								new Pair<Set<String>, Set<String>>(targets, sources), tsTokens));
+						if (!isFirst(transitionMap.get(target), preset, postset)) {
+							continue;
+						}
+						for (String target2 : transitionMap.keySet()) {
+							if (sources.contains(target2)) {
+								continue;
+							}
+							if (target.compareTo(target2) > 0) {
+								continue;
+							}
+							if (!isFirst(transitionMap.get(target2), preset, postset)) {
+								continue;
+							}
+							for (String target3 : transitionMap.keySet()) {
+								if (sources.contains(target3)) {
+									continue;
+								}
+								if (target2.compareTo(target3) > 0) {
+									continue;
+								}
+								if (target.compareTo(target2) != 0 && target2.compareTo(target3) == 0) {
+									continue;
+								}
+								if (!isFirst(transitionMap.get(target3), preset, postset)) {
+									continue;
+								}
+								Set<String> targets = new HashSet<String>();
+								targets.add(target);
+								targets.add(target2);
+								targets.add(target3);
+								if (sources.size() * targets.size() > 4) {
+									continue;
+								}
+								boolean sameMG = areEquivalent(playOut, sources, targets);
+								if (!sameMG) {
+									int stTokens = getEquivalenceTokens(sources, targets, log, parameters);
+									if (stTokens == -1 || stTokens > parameters.getMaxEquivalenceTokens()) {
+										continue;
+									}
+									int tsTokens = getEquivalenceTokens(targets, sources, log, parameters);
+									if (tsTokens == -1 || tsTokens > parameters.getMaxEquivalenceTokens()) {
+										continue;
+									}
+									equivalencePlaces.add(new Pair<Pair<Set<String>, Set<String>>, Integer>(
+											new Pair<Set<String>, Set<String>>(sources, targets), stTokens));
+									equivalencePlaces.add(new Pair<Pair<Set<String>, Set<String>>, Integer>(
+											new Pair<Set<String>, Set<String>>(targets, sources), tsTokens));
+								}
+							}
+						}
 					}
 				}
 			}
