@@ -791,7 +791,7 @@ public class DiscoverPetriNetAlgorithm {
 								targets.add(target);
 								targets.add(target2);
 								targets.add(target3);
-								if (sources.size() * targets.size() > 4) {
+								if (sources.size() > 1 && targets.size() > 1) {
 									continue;
 								}
 								boolean sameMG = areEquivalent(playOut, sources, targets);
